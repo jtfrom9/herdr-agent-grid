@@ -1,0 +1,25 @@
+{
+  "id": "root",
+  "type": "column",
+  "background": "canvas",
+  "terminal_padding": [10, 8],
+  "children": [
+    {
+      "id": "wall-bar",
+      "type": "block",
+      "content": { "mod": "agent-grid" },
+      "size": { "px": 42 },
+      "resizable": false
+    },
+    {
+      "id": "wall-grid",
+      "type": "column",
+      "padding": 6,
+      "gap": 6,
+      "children": [
+        { "id": "wall-empty", "type": "block", "content": { "mod": "agent-grid", "props": { "empty": true } } }
+      ]
+    }
+  ],
+  "preview": "layouts/agent-grid.png"
+}

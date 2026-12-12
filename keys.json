@@ -1,0 +1,11 @@
+{
+  "global": {
+    "ctrl-shift-a": "mod.open:agent-grid"
+  },
+  "layout:agent-grid": {
+    "ctrl-pagedown": "agent-grid.next",
+    "ctrl-pageup": "agent-grid.prev",
+    "ctrl-tab": "agent-grid.focus-next",
+    "ctrl-shift-tab": "agent-grid.focus-prev"
+  }
+}
