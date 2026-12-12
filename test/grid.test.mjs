@@ -47,15 +47,21 @@ test("buildGrid makes rows of labelled terminal cells with unique ids", () => {
   assert.ok(!ids.some((id) => id.includes("/")));
 });
 
-test("buildGrid outlines each cell in its space color", () => {
-  const colors = { t1: "#22a99a", t2: "#e3814f" };
-  const grid = buildGrid(["t1", "t2", "t3"], (a) => colors[a] ?? null);
-  const [c1, c2, c3] = grid.children[0].children;
-  assert.deepEqual(c1.border, { width: 2, color: "#22a99a" });
-  assert.deepEqual(c2.border, { width: 2, color: "#e3814f" });
-  assert.equal(c1.radius, 6);
-  assert.deepEqual(c3.border, { width: 1, color: "border" }); // no space color: the theme's line
-  assert.deepEqual(c1.focus, { border: { width: 3, color: "accent" } });
+test("buildGrid outlines each cell by its agent's status", () => {
+  const statuses = { t1: "blocked", t2: "working", t3: "done", t4: "idle" };
+  const grid = buildGrid(["t1", "t2", "t3", "t4", "t5"], (a) => statuses[a] ?? null);
+  const cells = grid.children.flatMap((row) => row.children);
+  const [blocked, working, done, idle, unknown] = cells;
+  assert.deepEqual(blocked.border, { width: 3, color: "blocked" });
+  assert.deepEqual(working.border, { width: 2, color: "working" });
+  assert.deepEqual(done.border, { width: 2, color: "done" });
+  assert.deepEqual(idle.border, { width: 1, color: "border" });
+  assert.deepEqual(unknown.border, { width: 1, color: "border" });
+  assert.equal(blocked.radius, 6);
+  // focus shows in accent, except that a cell needing the user keeps its status outline
+  assert.deepEqual(working.focus, { border: { width: 3, color: "accent" } });
+  assert.deepEqual(idle.focus, { border: { width: 3, color: "accent" } });
+  assert.deepEqual(blocked.focus, { border: { width: 3, color: "blocked" } });
 });
 
 test("spaceColor maps stored names like the spaces sidebar", () => {

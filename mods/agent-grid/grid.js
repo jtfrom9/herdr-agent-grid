@@ -70,14 +70,25 @@ export function spaceColor(name) {
   return stored.startsWith("#") ? stored : (MARK[stored] ?? MARK.ansi6);
 }
 
-function cell(address, color) {
+// A cell's outline by its agent's status: one that needs the user is loudest, idle ones
+// recede. The space shows in the label instead.
+const OUTLINE = {
+  blocked: { width: 3, color: "blocked" },
+  working: { width: 2, color: "working" },
+  done: { width: 2, color: "done" },
+};
+const QUIET = { width: 1, color: "border" };
+
+function cell(address, status) {
   const id = safe(address);
+  const border = OUTLINE[status] ?? QUIET;
   return {
     id: `wall-cell-${id}`,
     type: "column",
     size: { weight: 1 },
-    border: color ? { width: 2, color } : { width: 1, color: "border" },
-    focus: { border: { width: 3, color: "accent" } },
+    border,
+    // focus shows in accent, but a cell waiting on the user keeps saying so
+    focus: { border: status === "blocked" ? border : { width: 3, color: "accent" } },
     radius: 6,
     children: [
       { id: `wall-label-${id}`, type: "block", size: { px: 26 }, resizable: false, content: { mod: "agent-grid", props: { cell: address } } },
@@ -86,9 +97,9 @@ function cell(address, color) {
   };
 }
 
-// The wall-grid column for the addresses on the shown page; colorOf(address) gives a cell's
-// outline color, or null for the theme's line.
-export function buildGrid(addresses, colorOf = () => null) {
+// The wall-grid column for the addresses on the shown page; statusOf(address) gives the
+// agent's status (blocked, working, done, idle, ...) for the cell's outline.
+export function buildGrid(addresses, statusOf = () => null) {
   if (!addresses.length) {
     return {
       id: "wall-grid",
@@ -98,7 +109,7 @@ export function buildGrid(addresses, colorOf = () => null) {
   }
   let at = 0;
   const rows = rowsFor(addresses.length).map((count, i) => {
-    const cells = addresses.slice(at, at + count).map((a) => cell(a, colorOf(a)));
+    const cells = addresses.slice(at, at + count).map((a) => cell(a, statusOf(a)));
     at += count;
     return { id: `wall-row-${i}`, type: "row", size: { weight: 1 }, gap: 6, children: cells };
   });

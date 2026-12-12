@@ -16,12 +16,14 @@ button away.
 - **Grid** below it (6px padding and gaps): the shown page's cells split
   evenly: 1–3 cells in one row; 4–8 in two rows, the top one taking the odd
   one (5 = 3 + 2, 7 = 4 + 3).
-- **Cell**: a column with a 26px label above the terminal, outlined 2px in
-  its space's color (the same mark the spaces sidebar paints; 1px `border`
-  when the space has none) with radius 6. While focused, the outline is 3px
-  `accent` (where Herdr applies `focus` to composition blocks).
-- **Label**, left to right: a 4px strip in the space color; "space / name"
-  (`foreground`, truncated); "Program · t7" (11px `dim`); a status pill
+- **Cell**: a column with a 26px label above the terminal, radius 6, outlined
+  by the agent's status: needs you 3px `blocked`, working 2px `working`, done
+  2px `done`, idle or unknown 1px `border`. While focused, the outline is 3px
+  `accent` (where Herdr applies `focus` to composition blocks), except a
+  cell that needs you keeps its `blocked` outline.
+- **Label**, left to right: a 6px strip in the space color (the same mark the
+  spaces sidebar paints); the space name (semibold, in the space color, up
+  to 160px), a `dim` "/", the session name (`foreground`, truncated); "Program · t7" (11px `dim`); a status pill
   (18px, radius 9, 11px semibold): NEEDS YOU / WORKING / DONE filled with the
   status color, IDLE outlined. Blocked labels are washed with the blocked
   color (`55` alpha) and bold, done ones lightly (`2a`). The focused cell's
@@ -36,10 +38,10 @@ button away.
 - **Name:** the pane's given name, else the terminal title the agent set
   (a leading spinner glyph such as ✳ or a braille dot removed), else
   "tab <name>" while the title is still just the program's name.
-- **Keeping up:** every 500 ms the bar compares the shown page's addresses and
-  space colors with what it last wrote and, when they differ, rewrites only
-  the `wall-grid` node with `layout.set`. Statuses and names update live in
-  the labels without a rewrite.
+- **Keeping up:** every 500 ms the bar compares the shown page's addresses
+  and agent statuses (they set the outlines) with what it last wrote and,
+  when they differ, rewrites only the `wall-grid` node with `layout.set`.
+  Names and space colors update live in the labels without a rewrite.
 - **Order:** live order (space, tab, pane) by default. Dragging a label onto
   another swaps the two; the full order is kept in shared `agent-grid.order`,
   closed sessions drop out and new ones join at the end. A press released
@@ -91,8 +93,9 @@ button away.
 
 - `herdr-app check mods/agent-grid` passes and `herdr-app status` shows no
   errors after `layout.switch {name: "agent-grid"}`.
-- With six agents running, the grid shows 3 + 3 cells, each outlined in its
-  space's color, labelled with space / session name and a status pill.
+- With six agents running, the grid shows 3 + 3 cells, each outlined by its
+  status (working ones stand out, idle ones recede), labelled with the space
+  in its color / session name and a status pill.
 - Starting or closing an agent re-tiles the grid within a second.
 - Dragging one label onto another swaps the cells, and the order survives a
   new agent starting.

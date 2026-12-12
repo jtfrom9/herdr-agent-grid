@@ -2,9 +2,9 @@
 
 A layout for the [Herdr](https://herdr.dev) app that tiles every AI agent CLI
 session (Claude Code, Codex, pi, ...) from every space and tab on one screen.
-Up to 8 cells per page, split evenly; each cell is outlined in its space's
-color and shows the session's name and status, with sessions that need you
-standing out.
+Up to 8 cells per page, split evenly; each cell's outline shows its agent's
+status (thick for one that needs you, quiet when idle), and its label shows
+the space in that space's color, the session's name and a status pill.
 
 <img src="preview.png" width="640" alt="Agent Grid">
 

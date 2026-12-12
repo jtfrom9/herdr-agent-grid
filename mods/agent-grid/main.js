@@ -132,12 +132,13 @@ export default class AgentGrid extends View {
     const all = ordered(live.map((a) => a.address), shared(ORDER_KEY));
     this.page = clampPage(this.page, all.length);
     const shown = pageOf(all, this.page);
-    const colorOf = (address) => colorOfAgent(live.find((a) => a.address === address));
-    const signature = shown.map((address) => `${address}=${colorOf(address)}`).join(",");
+    // outlines follow status, so a status change rewrites the grid too
+    const statusOf = (address) => live.find((a) => a.address === address)?.status ?? null;
+    const signature = shown.map((address) => `${address}=${statusOf(address)}`).join(",");
     if (signature === this.applied) return;
     const tree = layout();
     if (!tree) return;
-    run("layout.set", { layout: withGrid(tree, buildGrid(shown, colorOf)) });
+    run("layout.set", { layout: withGrid(tree, buildGrid(shown, statusOf)) });
     this.applied = signature;
     cx.notify();
   }
@@ -156,7 +157,7 @@ export default class AgentGrid extends View {
   renderCell(t) {
     const address = props().cell;
     const a = sessions().find((x) => x.address === address);
-    const where = a ? `${a.spaceName || "space"} / ${displayName(a)}` : address;
+    const space = a ? a.spaceName || "space" : null;
     const status = a?.status ?? "unknown";
     const color = colorOfAgent(a) ?? t.border;
     const tone = statusColor(t, status);
@@ -182,9 +183,14 @@ export default class AgentGrid extends View {
         }
       })
       .on_click((e) => (e.click_count >= 2 ? leave(address) : run("pane.focus", { terminal: address })))
-      .child(div().flex_none().w(4).h_full().bg(color))
-      .child(div().flex_1().min_w(0).truncate().text_color(t.foreground)
-        .when(status === "blocked" || current, (e) => e.font_semibold()).child(where))
+      // the space: a wide strip in its color and its name in that color
+      .child(div().flex_none().w(6).h_full().bg(color))
+      .child(h_flex().flex_1().min_w(0).gap(4).items_center()
+        .when(Boolean(space), (e) => e
+          .child(div().flex_none().max_w(160).truncate().font_semibold().text_color(color).child(space))
+          .child(div().flex_none().text_color(t.dim).child("/")))
+        .child(div().flex_1().min_w(0).truncate().text_color(t.foreground)
+          .when(status === "blocked" || current, (e) => e.font_semibold()).child(a ? displayName(a) : address)))
       .child(div().flex_none().text_color(t.dim).text_size(11).child(a?.program ? `${a.program} · ${address}` : address))
       .child(div().flex_none().h(18).px(8).flex().items_center().rounded(9).text_size(11).font_semibold()
         .when(loud, (e) => e.bg(tone).text_color(t.background))
