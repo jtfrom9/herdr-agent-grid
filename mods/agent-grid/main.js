@@ -169,7 +169,7 @@ export default class AgentGrid extends View {
     const current = focused()?.terminal === address;
     return h_flex().id(`label-${address}`).size_full().pr(8).gap(8).items_center()
       .bg(target ? t.selected : wash ?? (current ? t.selected : t.chrome)).text_size(12)
-      .border_b(current ? 3 : 1).border_color(current ? t.accent : t.border)
+      .border_b(current ? 3 : 1).border_color(current ? color : t.border)
       .cursor_pointer().hover((s) => s.bg(target ? t.selected : wash ?? t.hover))
       .when(from === address, (e) => e.opacity(0.5))
       .when(target, (e) => e.border_2().border_color(t.accent))

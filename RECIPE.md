@@ -27,7 +27,8 @@ button away.
   (18px, radius 9, 11px semibold): NEEDS YOU / WORKING / DONE filled with the
   status color, IDLE outlined. Blocked labels are washed with the blocked
   color (`55` alpha) and bold, done ones lightly (`2a`). The focused cell's
-  label is `selected` with a 3px `accent` bottom line and a bold name.
+  label is `selected` with a 3px bottom line in its space color and a bold
+  name.
 - **No sessions**: "No agent sessions running", centered, `dim`.
 
 ## How it behaves
