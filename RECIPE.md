@@ -28,7 +28,8 @@ button away.
   status color, IDLE outlined. Blocked labels are washed with the blocked
   color (`55` alpha) and bold, done ones lightly (`2a`). The focused cell's
   label is `selected` with a 3px bottom line in its space color and a bold
-  name.
+  name. Other labels are drawn at 0.6 opacity, except those that
+  need you.
 - **No sessions**: "No agent sessions running", centered, `dim`.
 
 ## How it behaves

@@ -172,6 +172,7 @@ export default class AgentGrid extends View {
       .border_b(current ? 3 : 1).border_color(current ? color : t.border)
       .cursor_pointer().hover((s) => s.bg(target ? t.selected : wash ?? t.hover))
       .when(from === address, (e) => e.opacity(0.5))
+      .when(from !== address && !current && status !== "blocked", (e) => e.opacity(0.6)) // unfocused labels recede; one that needs you never does
       .when(target, (e) => e.border_2().border_color(t.accent))
       .on_hover((hovered, cx) => { this.over = hovered; cx.notify(); })
       .on_mouse_down("left", () => setShared(DRAG_KEY, { from: address, at: Date.now() }))
